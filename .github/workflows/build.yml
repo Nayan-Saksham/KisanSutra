@@ -2,7 +2,8 @@ name: Build Kivy APK
 
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
@@ -33,24 +34,23 @@ jobs:
 
       - name: Build APK
         run: |
-       yes | buildozer android debug || true
-       SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
-       SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
-       if [ ! -f "$SDKMANAGER" ]; then
-         SDKMANAGER=$(find "$SDK_DIR" -name "sdkmanager" | head -n 1)
-       fi
-       if [ -n "$SDKMANAGER" ]; then
-         yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" "platforms;android-34" "build-tools;34.0.0" || true
-       fi
-       BUILD_TOOLS_DIR="$SDK_DIR/build-tools/34.0.0"
-       if [ -d "$BUILD_TOOLS_DIR" ] && [ ! -e "$SDK_DIR/build-tools/38.0.0rc2" ]; then
-         ln -s "$BUILD_TOOLS_DIR" "$SDK_DIR/build-tools/38.0.0rc2"
-       fi
-       buildozer android debug
-       
+          yes | buildozer android debug || true
+          SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
+          SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -f "$SDKMANAGER" ]; then
+            SDKMANAGER=$(find "$SDK_DIR" -name "sdkmanager" | head -n 1)
+          fi
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" "platforms;android-34" "build-tools;34.0.0" || true
+          fi
+          BUILD_TOOLS_DIR="$SDK_DIR/build-tools/34.0.0"
+          if [ -d "$BUILD_TOOLS_DIR" ] && [ ! -e "$SDK_DIR/build-tools/38.0.0rc2" ]; then
+            ln -s "$BUILD_TOOLS_DIR" "$SDK_DIR/build-tools/38.0.0rc2"
+          fi
+          buildozer android debug
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: KisanSutra-APK
           path: bin/*.apk
-          
